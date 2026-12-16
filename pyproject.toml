@@ -62,6 +62,17 @@ keywords = ["structural-explainability", "mapping"]
 # REQ: Keep runtime dependencies minimal and focused on essential functionality.
 dependencies = []
 
+# REQ: Declare dependencies for optional runtime capabilities as named extras.
+# WHY: Consumers can select interoperability capabilities without installing
+# dependencies for capabilities they do not need.
+optional-dependencies.sssom = [
+    # OPT: Simple Standard for Sharing Ontology Mappings (SSSOM)
+    # WHY: Provides associated vocabulary, SEMAPV: Semantic Mapping Vocabulary, for describing how mappings were established.
+    # sssom-py for Parsing, validation, merging, comparison, querying
+    # sssom-pydantic for Typed Python models and mapping operations
+    "sssom>=0.4.23", # WHY: Reuse established SSSOM parsing and validation.
+]
+
 # === 5. PROJECT URLS ===
 urls.Changelog = "https://github.com/structural-explainability/se-mapspec/blob/main/CHANGELOG.md"
 urls.Documentation = "https://structural-explainability.github.io/se-mapspec/"
@@ -73,7 +84,6 @@ urls.Repository = "https://github.com/structural-explainability/se-mapspec"
 # Enables running the CLI with uvx
 [project.scripts]
 se_mapspec = "se_mapspec.cli:main"
-
 
 # ============================================================
 # === DEPENDENCY GROUPS ===
@@ -88,6 +98,7 @@ dev = [
     "pytest-cov", # WHY: Test coverage reporting for quality metrics and CI gating.
     "ruff",       # WHY: Fast linting and formatting for Python code.
     "ty",         # WHY: Type checking for static analysis and type safety.
+    "se-mapspec[sssom]", # WHY: Include optional interoperability capabilities in development.
 ]
 docs = [
     # REQ: External packages used to generate project documentation.

@@ -9,6 +9,15 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ## [Unreleased]
 
+### Added
+
+- CLI commands: `inspect` (alias `i`) and `capabilities`.
+- Inspection configurations with ordered parsing modes (`strict`, `permissive`)
+  and an `[output]` result path; dry run unless `--write` (`-w`).
+- Deterministic JSON inspection results with input digests and tool versions.
+- Native field and row checks independent of the parser verdict.
+- SSSOM projection read from the packaged adapter configuration.
+
 ### Changed
 
 - Updated to Python 3.15.
@@ -68,6 +77,12 @@ uv self update
 uvx pup-clean@latest
 uvx pup-clean@latest --delete
 npx markdownlint-cli2 --fix
+
+uv lock --upgrade
+uv sync --all-extras
+uv run pytest
+uv run ty check
+uv run ruff check .
 ```
 
 Required. Update GitHub Actions and
@@ -113,6 +128,9 @@ uv run python -m twine check @artifacts
 
 # Verify that the wheel contains the canonical schema.
 uv run python -c "from pathlib import Path; from zipfile import ZipFile; wheels = list(Path('dist').glob('*.whl')); assert len(wheels) == 1, 'Expected exactly one wheel'; names = ZipFile(wheels[0]).namelist(); assert 'se_mapspec/alignment-schema.toml' in names, 'Packaged schema missing'; print('Wheel schema verified')"
+
+# evaluate SSSOM file using:
+uvx --python 3.15 --from sssom==0.4.23 sssom validate example.sssom.tsv
 ```
 
 ### Task 4. Commit, push, tag

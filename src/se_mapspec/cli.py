@@ -2,17 +2,91 @@
 
 Argument parsing lives here; command behavior lives in se_mapspec.commands.
 
-Commands:
+CLI DESIGN
+    - Organize commands by operation, not mapping specification.
+    - Use conventional configuration filenames as defaults.
+    - Accept optional positional paths to override defaults.
+    - Provide short aliases for frequently used operations.
+    - Report the configuration path being used.
+    - Report missing configuration files with clear corrective guidance.
+    - Resolve paths within configurations relative to the configuration file.
+    - Never silently overwrite native artifacts or existing results.
+
+INTEROPERABILITY COMMANDS
+
+    Command       Alias    Default configuration   Status
+    -----------   -----    ---------------------   -----------
+    inspect       i        inspection.toml         Implemented
+    validate      v        validation.toml         Planned
+    compare       c        comparison.toml         Planned
+    translate     t        translation.toml        Planned
+    compose                composition.toml        Planned
+    capabilities           None required           Implemented
+
+WRITING RESULTS
+    Operations are dry runs unless --write (-w) is given.
+    A dry run reports the result path it would create or replace.
+    With --write, the result file named in [output].path is written,
+    replacing any existing result, and the command says which.
+
+    uv run se_mapspec i examples/sssom/inspection.toml --write
+
+EXIT STATUS
+    0  Success.
+    1  The operation ran and the input was rejected or failed checks.
+    2  Usage error, or a missing or invalid configuration.
+
+DEFAULT USAGE
+    Configuration files are resolved from the current working directory.
+
+    uv run se_mapspec inspect
+    uv run se_mapspec validate
+    uv run se_mapspec compare
+    uv run se_mapspec translate
+    uv run se_mapspec compose
+    uv run se_mapspec capabilities
+
+SHORT USAGE
+    uv run se_mapspec i
+    uv run se_mapspec v
+    uv run se_mapspec c
+    uv run se_mapspec t
+
+EXPLICIT CONFIGURATION OVERRIDES
+    uv run se_mapspec i examples/sssom/inspection.toml
+    uv run se_mapspec v examples/sssom/validation.toml
+    uv run se_mapspec c examples/sssom/comparison.toml
+    uv run se_mapspec t examples/sssom/translation.toml
+
+OPERATION RESPONSIBILITIES
+    inspect:      Examine native mapping representations.
+    validate:     Assess conformance to declared specifications.
+    compare:      Compare mapping representations and their contents.
+    translate:    Translate between mapping specifications.
+    compose:      Compose mappings where their semantics permit.
+    capabilities: Discover supported specifications and operations.
+
+EXISTING COMMANDS
     uv run se_mapspec validate-schema [--path alignment-schema.toml] [--strict]
     uv run se_mapspec validate-alignment --path examples/alignment.toml [--strict]
     uv run se_mapspec check-version [--require-tag]
+
+HELP
+    uv run se_mapspec --help
+    uv run se_mapspec <command> --help
 """
 
 import argparse
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
-from se_mapspec.commands import check_version, validate_alignment, validate_schema
+from se_mapspec.commands import (
+    capabilities,
+    check_version,
+    inspect,
+    validate_alignment,
+    validate_schema,
+)
 
 __all__ = ["build_parser", "main"]
 
@@ -39,6 +113,16 @@ def _run_validate_alignment(args: argparse.Namespace) -> int:
     )
 
 
+def _run_inspect(args: argparse.Namespace) -> int:
+    """Inspect a native mapping artifact named by a configuration."""
+    return inspect.run(config_path=args.config, write=args.write)
+
+
+def _run_capabilities(_args: argparse.Namespace) -> int:
+    """Report supported specifications and operations."""
+    return capabilities.run()
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Construct the MapSpec command-line argument parser."""
     parser = argparse.ArgumentParser(
@@ -46,6 +130,32 @@ def build_parser() -> argparse.ArgumentParser:
         description="Validate MapSpec alignment schemas and structural mapping records.",
     )
     subparsers = parser.add_subparsers(dest="command")
+
+    inspect_parser = subparsers.add_parser(
+        "inspect",
+        aliases=["i"],
+        help="Inspect a native mapping artifact (dry run unless --write).",
+    )
+    inspect_parser.add_argument(
+        "config",
+        nargs="?",
+        type=Path,
+        default=None,
+        help=f"Inspection configuration; defaults to ./{inspect.DEFAULT_CONFIG}.",
+    )
+    inspect_parser.add_argument(
+        "-w",
+        "--write",
+        action="store_true",
+        help="Write the result file, replacing any existing result.",
+    )
+    inspect_parser.set_defaults(func=_run_inspect)
+
+    capabilities_parser = subparsers.add_parser(
+        "capabilities",
+        help="List supported specifications, adapters, and operations.",
+    )
+    capabilities_parser.set_defaults(func=_run_capabilities)
 
     version_parser = subparsers.add_parser(
         "check-version",

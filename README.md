@@ -73,36 +73,13 @@ code .
 ### Set Up the Project
 
 ```shell
-uvx pup-clean --delete
-uv self update
-uv python install
-uv lock --upgrade
 uv sync
-uv audit
 
-# set up and run git hooks
-uv run prek install --force
-uv run prek update
-git add -A
-uv run prek run --all-files
-# repeat if changes were made
-uv run prek run --all-files
-
-# run the module
 uv run python -m se_mapspec
 
-# do chores
-npx markdownlint-cli "**/*.md" --fix
-uv run python -m ruff format .
-uv run python -m ruff check . --fix
-uv run python -m pyright
-uv run python -m pytest
-uv run python -m zensical build
+uv run se_mapspec i examples/sssom/inspection-mp_hp_eye_impc.toml
 
-# save progress
-git add -A
-git commit -m "update"
-git push -u origin main
+uv run se_mapspec i examples/sssom/inspection-mp_hp_eye_impc.toml -write
 ```
 
 ## Citation
