@@ -1,30 +1,25 @@
 # ============================================================
 # .github/dependabot.yml (ALL-REPOS)
 # ============================================================
-# Updated: 2026-09-25
+# Updated: 2026-12-11
 #
-# REQ: All repositories SHOULD track GitHub Actions updates automatically.
-# WHY: GitHub Actions are executable dependencies and may receive security,
-# reliability, or behavior updates.
-# OBS: Language-level dependencies (for example, Python packages) are upgraded
-# manually using the project's package-management workflow.
-# OBS: GitHub Actions are the only dependency class automated here.
-# ALT: Dependabot version updates may be omitted when Actions are pinned and
-# reviewed manually through another established maintenance process.
-# CUSTOM: Adjust the schedule when repository activity or security posture
-# warrants a different review cadence.
+# WHAT: Dependabot automatically checks for dependency updates
+#       and opens pull requests proposing changes.
 #
-# NOTE: Dependabot updates GitHub Actions references used in workflow files,
-# including Actions pinned to full commit SHAs.
-# NOTE: When a pinned Action has a version comment on the same line, Dependabot
-# can update that documentation along with the commit reference.
-# NOTE: Dependabot security updates are distinct from scheduled version updates
-# and can raise pull requests for vulnerable Actions when enabled in GitHub.
+# WHY: Keep dependencies current without manually tracking releases.
+#      Updates may include security, compatibility, and reliability fixes.
 #
-# Dependabot:
-# https://docs.github.com/code-security/dependabot
+# HOW: Review proposed changes, verify automated checks pass,
+#      and merge appropriate updates.
+#
+# OBS: This configuration manages GitHub Actions version updates.
+#      Python dependencies are maintained with uv.
+#      Security updates are managed separately in GitHub settings.
+#
+# SEE: https://docs.github.com/code-security/dependabot
+# ============================================================
 
-version: 2
+version: 2 # Dependabot configuration version
 
 updates:
   - package-ecosystem: "github-actions"
@@ -34,8 +29,8 @@ updates:
     directory: "/"
 
     schedule:
-      # WHY: Weekly checks keep executable CI dependencies reasonably current
-      # without creating daily maintenance noise.
+      # WHY: Regular checks keep executable CI dependencies reasonably current
+      # without creating excessive maintenance noise.
       interval: "weekly"
 
     commit-message:
@@ -43,5 +38,5 @@ updates:
       prefix: "(deps)"
 
     cooldown:
+      # WHY: Align the dependency adoption delay with uv and prek.
       default-days: 7
-      # WHY: Match the 7-day cooldown used by uv exclude-newer and prek.

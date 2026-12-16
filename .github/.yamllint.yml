@@ -1,15 +1,19 @@
 # ============================================================
 # .github/.yamllint.yml (ALL-REPOS)
 # ============================================================
-# Updated: 2026-09-25
+# Updated: 2026-12-11
 #
-# REQ: All repositories with YAML SHOULD lint YAML files
-# to keep them clean and consistent.
-# WHY: Detect malformed YAML, duplicate keys, indentation errors, trailing
-# whitespace, and other structural problems before they reach CI/CD tooling.
-# ALT: Style-only rules that create noise without improving correctness are
-# intentionally relaxed for GitHub Actions and shared project configuration.
-# yamllint: https://yamllint.readthedocs.io/
+# REQ: Repositories with YAML SHOULD validate their YAML files.
+# REQ: Linting rules SHOULD identify errors without introducing
+#      unnecessary style requirements.
+#
+# OBS: Some default style rules are relaxed to accommodate GitHub Actions,
+#      URLs, workflow expressions, and shared configuration files.
+# OBS: This file does not replace validation of GitHub Actions workflow
+#      semantics or tool-specific configuration requirements.
+#
+# SEE: https://yamllint.readthedocs.io/
+# ============================================================
 
 extends: default
 

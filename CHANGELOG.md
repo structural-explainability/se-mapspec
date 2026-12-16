@@ -9,6 +9,12 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ## [Unreleased]
 
+### Changed
+
+- Updated to Python 3.15.
+- Updated with pup-up@latest.
+- Updated Changelog procedures.
+
 ---
 
 ## [0.1.0] - 2026-09-29
@@ -52,35 +58,39 @@ Follow these steps exactly when creating a new release.
 
 Do not manually edit the generated `src/se_mapspec/_version.py`.
 
-### Task 2. Validate
+### Task 2. Set Up & Validate
 
-Run from the repository root in PowerShell.
+Recommended on Windows. Keep tools updated and check Markdown (requires extra tooling).
 
-```powershell
-# Synchronize the release environment.
-uv sync
-
-# Run repository checks.
-.\sit.ps1
-
-# Update GitHub Actions and pin all action references to immutable SHAs
-uvx gha-tools@latest autoupdate --version-strategy=specific --pin=all --write .github/workflows
-
-# Update hooks
-uvx prek update
-git add -A
-uvx prek run --all-files
-
-# Audit the resulting GitHub configuration for security findings
-uvx zizmor@latest .github/
-uvx zizmor@latest .github/ --fix=all
-
-# Validate citation metadata
-uvx cffconvert --validate
-
-# Format markdown
+```shell
+git update-git-for-windows
+uv self update
+uvx pup-clean@latest
+uvx pup-clean@latest --delete
 npx markdownlint-cli2 --fix
+```
 
+Required. Update GitHub Actions and
+pin all action references to specific vx.y.z SHAs.
+Then audit the resulting GitHub configuration
+for security findings.
+Informational/ignored and some suppressed are fine.
+
+```shell
+uvx gha-tools@latest autoupdate --pin=all -s specific --write .github/workflows
+uvx zizmor@latest .github/
+```
+
+Always last. Get situated for release.
+If Mac/linux, use `bash sit.sh`.
+
+```shell
+./sit.ps1
+uvx cffconvert --validate
+uvx --with packaging validate-pyproject pyproject.toml
+```
+
+```shell
 # Check release metadata.
 uv run se_mapspec check-version
 

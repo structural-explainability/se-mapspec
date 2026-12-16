@@ -1,16 +1,19 @@
 # ============================================================
-# .github/workflows/release-pypi.yml
-# (Release PyPI + docs via Zensical)
+# .github/workflows/release-pypi.yml (ALL-PY-SRC-PYPI-REPOS)
 # ============================================================
-# Updated: 2026-09-29
+# Updated: 2026-12-11 ADD RETRY
 #
-# WHY: Publish a tagged release to PyPI and deploy docs to GitHub Pages.
+# WHY: Publish a tagged Python package release to PyPI.
 # REQ: Trigger ONLY on version tags like v1.2.3.
 # REQ: PyPI project must be configured for Trusted Publishing (OIDC).
-# REQ: uv build must run before anything that modifies the working tree (including uv sync).
-# REQ: Repo Settings -> Pages -> Build and deployment -> Source: GitHub Actions
+# REQ: pre-release.yml must build, validate, and upload the dist artifact.
+#
+# OBS: Two jobs, deliberately separated:
+#      1) pre-release - validates and builds the dist once.
+#      2) publish     - downloads that exact dist, creates the GitHub Release,
+#                       and publishes to PyPI. No rebuild, no re-check.
 
-name: Release (PyPI + Zensical docs)
+name: Release (PyPI)
 
 on:
   push:
@@ -18,164 +21,88 @@ on:
       - "v*.*.*"
 
 permissions:
-  contents: read   # WHY: Create GitHub Release.
-  pages: write      # WHY: Required to deploy to GitHub Pages.
+  contents: read # WHY: Workflow default is read-only; jobs elevate as needed.
 
 env:
-  PYTHONUNBUFFERED: "1"       # WHY: Real-time logging.
-  PYTHONIOENCODING: "utf-8"   # WHY: Ensure UTF-8 encoding for international characters.
+  PYTHONUNBUFFERED: "1"     # WHY: Real-time logging.
+  PYTHONIOENCODING: "utf-8" # WHY: Ensure UTF-8 encoding for international characters.
 
 concurrency:
   group: release-${{ github.ref }}
-  cancel-in-progress: false  # WHY: Never cancel a release in progress.
+  cancel-in-progress: false
+  # WHY: Serialize releases per tag and never cancel a release in progress.
 
 jobs:
 
+  # ------------------------------------------------------------
+  # 1) Validate and build once. Produces the `dist` artifact.
+  # ------------------------------------------------------------
   pre-release:
     uses: $/.github/workflows/pre-release.yml
-    permissions:
-      contents: read
 
-  build-and-release:
-    needs: pre-release
+  # ------------------------------------------------------------
+  # 2) Publish the exact artifact that pre-release built and checked.
+  # ------------------------------------------------------------
+  publish:
+    needs: pre-release    # WHY: Never publish if pre-release checks fail.
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    environment: pypi
+    timeout-minutes: 30   # WHY: Prevent hanging jobs. If over, it is likely stuck.
+    environment: pypi     # WHY: PyPI Trusted Publishing environment.
     permissions:
-      contents: write
-      pages: write
-      id-token: write
+      contents: write     # WHY: Create the GitHub Release.
+      id-token: write     # WHY: PyPI Trusted Publishing (OIDC).
 
     steps:
-
-      # === ASSEMBLE ===
-
-      - name: A1) Checkout repository with full history and tags
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: A1) Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0   # WHY: hatch-vcs needs full history to derive version from tags.
-          fetch-tags: true
-          ref: ${{ github.ref }}
           persist-credentials: false
-          # WHY: Required so all subsequent steps can access repo files.
+        # WHY: Provides git/repo context for the release step.
+        # OBS: No deep history needed here; the artifact is downloaded, not rebuilt.
 
-      - name: A2) Install uv (with caching)
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: A2) Download the built distribution
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        # OBS: Major must match the upload-artifact major in pre-release.yml.
         with:
-          enable-cache: auto
-          cache-dependency-glob: "uv.lock"
-          # WHY: Invalidate dependency cache when the committed lockfile changes.
+          name: dist
+          path: dist
 
-      - name: A3) Install project Python
-        run: uv python install
-        # WHY: Ensures the Python version declared in .python-version is available.
-        # OBS: uv manages the interpreter locally in the CI environment.
-
-      - name: A4) Install dependencies from committed lockfile
-        run: uv sync --frozen
-        # WHY: Install all configured dependency groups exactly from uv.lock.
-        # REQ: CI MUST fail rather than update a stale or incompatible lockfile.
-
-      - name: A5) Show tool versions
-        run: |
-          uv --version
-          uv run python --version
-          uv run python -m ruff --version
-          uv run ty --version
-          if [ -f "zensical.toml" ]; then
-            uv run python -m zensical --version
-          fi
-          uv run --no-sync prek --version 2>/dev/null \
-            || uv run --no-sync pre-commit --version 2>/dev/null \
-            || echo "No hook runner installed"
-        # WHY: Version output makes CI logs easier to debug when tools change.
-
-      - name: A6) Configure GitHub Pages
-        # WHY: Sets Pages metadata for deployments.
-        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
-
-      # ============================================================
-      # B) BUILD
-      # ============================================================
-
-      - name: B1) Identify release tag, if present
-        id: version
+      - name: A3) Extract plain version from tag
+        id: ver
         shell: bash
-        run: |
-          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
-            if [[ ! "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-              echo "ERROR: Expected a release tag such as v0.1.0."
-              exit 1
-            fi
+        run: echo "plain=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
 
-            echo "release=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
-          else
-            echo "Manual branch run: development build."
-            echo "release=" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: B2) Verify git is clean before build
-        run: |
-          echo "Git status:"
-          git status --short
-          echo "Git describe:"
-          git describe --tags --always --dirty
-          if [[ $(git status --porcelain) ]]; then
-            echo "ERROR: Git tree is dirty before build!"
-            exit 1
-          fi
-
-      - name: B3) Build sdist + wheel
-        # WHY: hatch-vcs derives version from git tag; build before uv sync
-        # to avoid working tree changes invalidating the clean check.
-        run: uv build
-
-      # ============================================================
-      # C) CHECKS
-      # ============================================================
-
-      - name: C1) Ensure built artifact version matches tag
+      - name: A4) Verify downloaded artifact version matches tag
         shell: bash
-        env:
-          TAG: ${{ steps.version.outputs.release }}
         run: |
           set -e
+          TAG="${STEPS_VER_OUTPUTS_PLAIN}"
           echo "Tag version: $TAG"
           ls dist
+
           if ! ls dist/*"$TAG"*.whl dist/*"$TAG"*.tar.gz >/dev/null 2>&1; then
-            echo "ERROR: Built artifact version does not match tag $TAG"
+            echo "ERROR: Downloaded artifact version does not match tag $TAG"
             exit 1
           fi
+
           echo "Artifact version matches tag."
-
-      - name: C2) Sync dependencies
-        run: uv sync --frozen
-
-      - name: C3) Ruff format (check only)
-        run: uv run ruff format --check .
-
-      - name: C4) Ruff lint (no fixes)
-        run: uv run ruff check .
-
-      - name: C5) Validate pyproject.toml
-        run: uvx validate-pyproject
-
-      - name: C6) ty (type check)
-        run: uv run ty check
-
-      - name: C7) Validate built artifacts
-        run: uv run twine check dist/*
+        env:
+          STEPS_VER_OUTPUTS_PLAIN: ${{ steps.ver.outputs.plain }}
 
       # ============================================================
-      # D) DEPLOY RELEASE AND DOCS
+      # B) RELEASE AND PUBLISH
       # ============================================================
 
-      - name: D1) Create GitHub Release and upload artifacts
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
+      - name: B1) Create GitHub Release and upload artifacts
+        id: github-release
+        continue-on-error: true
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           tag_name: ${{ github.ref_name }}
           name: ${{ github.ref_name }}
           generate_release_notes: true
+          fail_on_unmatched_files: true
+          overwrite_files: true
           files: |
             dist/*.whl
             dist/*.tar.gz
@@ -183,30 +110,28 @@ jobs:
           prerelease: false
           make_latest: true
 
-      - name: D2) Publish to PyPI (Trusted Publishing)
-        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+      # WHY: GitHub Release API requests can fail transiently.
+      - name: B2) Wait before retrying GitHub Release
+        if: steps.github-release.outcome == 'failure'
+        shell: bash
+        run: sleep 30
 
-      - name: D3) Build docs with Zensical
-        run: |
-          if [ ! -f "zensical.toml" ]; then
-            echo "zensical.toml not found; skipping docs deploy." >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          uv run zensical build
-
-      - name: D4) Verify site output exists
-        run: |
-          if [ ! -d "site" ]; then
-            echo "## Documentation build output missing" >> "$GITHUB_STEP_SUMMARY"
-            echo "Expected directory 'site/' was not created." >> "$GITHUB_STEP_SUMMARY"
-            echo "Check the Zensical build step and zensical.toml configuration." >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
-
-      - name: D5) Upload Pages artifact
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
+      - name: B3) Retry GitHub Release and upload artifacts
+        if: steps.github-release.outcome == 'failure'
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
-          path: site
+          tag_name: ${{ github.ref_name }}
+          name: ${{ github.ref_name }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          overwrite_files: true
+          files: |
+            dist/*.whl
+            dist/*.tar.gz
+          draft: false
+          prerelease: false
+          make_latest: true
 
-      - name: D6) Deploy to GitHub Pages
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+      - name: B4) Publish to PyPI with Trusted Publishing
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        # OBS: Uploads dist/* by default; the downloaded artifact lands in dist/.
