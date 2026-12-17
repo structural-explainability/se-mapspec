@@ -60,7 +60,7 @@ Follow these steps exactly when creating a new release.
 
 ### Task 1. Update release metadata (manual edits)
 
-1.1. `alignment-schema.toml` version if the schema contract changes.
+1.1. `alignment-schema.toml` version ONLY WHEN the schema contract changes.
 1.2. CHANGELOG.md: add section, move unreleased entries, update links
 1.3. `CITATION.cff` - update `version` and `date-released`
 1.4. `pyproject.toml` - update build system `fallback-version`
@@ -129,11 +129,14 @@ uv run python -m twine check @artifacts
 # Verify that the wheel contains the canonical schema.
 uv run python -c "from pathlib import Path; from zipfile import ZipFile; wheels = list(Path('dist').glob('*.whl')); assert len(wheels) == 1, 'Expected exactly one wheel'; names = ZipFile(wheels[0]).namelist(); assert 'se_mapspec/alignment-schema.toml' in names, 'Packaged schema missing'; print('Wheel schema verified')"
 
-# evaluate SSSOM file using:
-uvx --python 3.15 --from sssom==0.4.23 sssom validate example.sssom.tsv
+# Inspect the SSSOM example (dry run; expect exit 0).
+uv run se_mapspec inspect examples/sssom/inspection-mp_hp_eye_impc.toml
+
+# Validate the SSSOM example with the locked sssom-py (silent on success).
+uv run sssom validate examples/sssom/mp_hp_eye_impc.sssom.tsv
 ```
 
-### Task 4. Commit, push, tag
+### Task 3. Commit, push, tag
 
 ```shell
 git add -A
@@ -153,6 +156,49 @@ git push origin vX.Y.Z
 ```shell
 git tag -d vX.Z.Y
 git push origin :refs/tags/vX.Z.Y
+```
+
+## Record Results (As Needed)
+
+Not part of a release.
+A recorded result names the commit that produced it, so:
+
+- commit code before the run and
+- commit the result separately afterward.
+
+### RR 1. Commit code
+
+```shell
+git add -A
+git commit -m "Describe the code change"
+git status --short
+```
+
+`git status --short` must print nothing.
+
+### RR 2. Confirm the version
+
+```shell
+uv run se_mapspec capabilities
+```
+
+The first line must show a version with no `.d` suffix,
+for example `0.1.1.dev9+gc8d256140`.
+The `g` part is the commit the result will name.
+
+### RR 3. Run and write the result
+
+```shell
+uv run se_mapspec inspect examples/sssom/inspection-mp_hp_eye_impc.toml --write
+```
+
+### RR 4. Commit the result
+
+Commit the result file together with its development record.
+
+```shell
+git add -A
+git commit -m "Record SSSOM inspection result"
 ```
 
 ## Links

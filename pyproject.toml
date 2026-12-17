@@ -94,10 +94,10 @@ se_mapspec = "se_mapspec.cli:main"
 # but are not runtime dependencies or optional features of the published package.
 dev = [
     # REQ: External packages used for linting, testing, type checking, etc.
-    "pytest",     # WHY: Test framework for unit and integration tests.
-    "pytest-cov", # WHY: Test coverage reporting for quality metrics and CI gating.
-    "ruff",       # WHY: Fast linting and formatting for Python code.
-    "ty",         # WHY: Type checking for static analysis and type safety.
+    "pytest",            # WHY: Test framework for unit and integration tests.
+    "pytest-cov",        # WHY: Test coverage reporting for quality metrics and CI gating.
+    "ruff",              # WHY: Fast linting and formatting for Python code.
+    "ty",                # WHY: Type checking for static analysis and type safety.
     "se-mapspec[sssom]", # WHY: Include optional interoperability capabilities in development.
 ]
 docs = [
@@ -151,3 +151,19 @@ default-groups = "all"
 
 # WHY: Allow time for newly published dependency releases to be evaluated.
 exclude-newer = "7 days"
+
+# REQ: Include in every project where dynamic = ["version"].
+# OBS: Leave out of projects with a fixed version.
+# WHY: hatch-vcs sets the version when the project is built;
+#      uv reuses the editable build until a cache key changes.
+#      Rebuilding on each commit or tag keeps the reported
+#      version naming the current commit.
+# WHY: Setting cache-keys replaces uv's default, so list
+#      pyproject.toml to keep rebuilding when it changes.
+# OBS: The first uv run after a commit or tag rebuilds (about a second).
+# REQ: Commit before a recorded run. Uncommitted changes appear
+#      only as a .dYYYYMMDD suffix, not as a commit.
+cache-keys = [
+    { file = "pyproject.toml" },
+    { git = { commit = true, tags = true } },
+]

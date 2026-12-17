@@ -67,42 +67,57 @@ selected information through the MapSpec interface.
 
 ### Inputs
 
-| Input                       | Location                                                      |
-| --------------------------- | ------------------------------------------------------------- |
-| Native artifact             | [mp_hp_eye_impc.sssom.tsv](mp_hp_eye_impc.sssom.tsv)          |
-| Adapter configuration       | [sssom.toml](../../src/se_mapspec/config/adapters/sssom.toml) |
-| Inspection configuration    | [inspection.toml](inspection.toml)                            |
-| Adapter implementation      | [sssom.py](../../src/se_mapspec/adapters/sssom.py)            |
-| Shared inspection interface | [interop.py](../../src/se_mapspec/interop.py)                 |
+| Input                       | Location                                                         |
+| --------------------------- | ---------------------------------------------------------------- |
+| Native artifact             | [mp_hp_eye_impc.sssom.tsv](mp_hp_eye_impc.sssom.tsv)             |
+| Adapter configuration       | [sssom.toml](../../src/se_mapspec/config/adapters/sssom.toml)    |
+| Inspection configuration    | [inspection.toml](inspection.toml)                               |
+| Inspection configuration    | [inspection-mp_hp_eye_impc.toml](inspection-mp_hp_eye_impc.toml) |
+| Adapter implementation      | [sssom.py](../../src/se_mapspec/adapters/sssom.py)               |
+| Shared inspection interface | [interop.py](../../src/se_mapspec/interop.py)                    |
+| Inspection command          | [inspect.py](../../src/se_mapspec/commands/inspect.py)           |
+
+### Configurations
+
+| Configuration                    | Parsing modes              | Result                                  |
+| -------------------------------- | -------------------------- | --------------------------------------- |
+| `inspection.toml`                | `["strict"]`               | `output/inspection.json`                |
+| `inspection-mp_hp_eye_impc.toml` | `["strict", "permissive"]` | `output/inspection-mp_hp_eye_impc.json` |
+
+Paths in a configuration resolve relative to the configuration file.
 
 ### Parsing Policy
 
-The intended inspection configuration declares
+The inspection configuration declares
 which parsing modes to attempt and in what order.
+Inspection stops at the first mode that accepts the artifact.
 
 Strict parsing only:
 
 ```toml
 [parsing]
-strict_modes = [true]
+modes = ["strict"]
 ```
 
 Permissive parsing only:
 
 ```toml
 [parsing]
-strict_modes = [false]
+modes = ["permissive"]
 ```
 
 Strict parsing followed by permissive parsing if necessary:
 
 ```toml
 [parsing]
-strict_modes = [true, false]
+modes = ["strict", "permissive"]
 ```
 
-The configuration-driven parsing policy is not yet
-connected to the adapter implementation.
+With `sssom-py` 0.4.23, strict parsing rejects this artifact
+because of an inverted metadata check in the parser,
+not because of nonstandard metadata in the artifact.
+See the [development record](../../docs/en/interoperability/sssom.md).
+Strict-only inspection therefore exits with status 1.
 
 ### Execute
 
@@ -110,18 +125,47 @@ Inspect the native artifact to evaluate whether MapSpec
 can preserve the original representation and expose
 mapping assertions using an existing external parser.
 
-Run from the repository root:
+Run from the repository root.
+
+Dry run (writes nothing):
 
 ```powershell
-uv run --extra sssom python -c "from pathlib import Path; from se_mapspec.adapters.sssom import inspect_sssom; r = inspect_sssom(Path('examples/sssom/mp_hp_eye_impc.sssom.tsv')); print(r.native.digest); print(r.parser); print(len(r.mappings)); print(*r.mappings[:5], sep='\n')"
+uv run se_mapspec inspect examples/sssom/inspection-mp_hp_eye_impc.toml
+```
+
+Write the result file, replacing any existing result:
+
+```powershell
+uv run se_mapspec inspect examples/sssom/inspection-mp_hp_eye_impc.toml --write
 ```
 
 The command reports:
 
+- Configuration and native artifact paths.
 - Native artifact SHA-256 digest.
 - Parser identity and version.
-- Number of extracted mapping assertions.
+- Each parsing attempt, with the parser's diagnostic and warnings.
+- Native metadata keys and columns, standard and nonstandard.
+- Mapping views produced, out of native data rows.
 - First five mapping views.
+- Native fields not projected into the mapping view.
+- The result path written, or that would be written.
+
+### Exit Status
+
+| Status | Meaning                                                                  |
+| ------ | ------------------------------------------------------------------------ |
+| 0      | A declared mode accepted the artifact; every native row produced a view. |
+| 1      | Every mode rejected it, required fields were missing, or rows were lost. |
+| 2      | Configuration, input, or optional dependency missing or invalid.         |
+
+### Result
+
+The JSON result records the configuration and native artifact digests,
+tool versions, every parsing attempt, native field checks,
+projection coverage, and all mapping views.
+Results contain no timestamps: the same inputs and tools
+produce the same bytes.
 
 These observations support evaluation of artifact
 preservation and mapping inspection capabilities.
