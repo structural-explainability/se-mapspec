@@ -9,6 +9,10 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ## [Unreleased]
 
+---
+
+## [0.2.0] - 2026-12-17
+
 ### Added
 
 - CLI commands: `inspect` (alias `i`) and `capabilities`.
@@ -209,7 +213,8 @@ git commit -m "Record SSSOM inspection result"
 
 ## Links
 
-[Unreleased]: https://github.com/structural-explainability/se-mapspec/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/structural-explainability/se-mapspec/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/structural-explainability/se-mapspec/releases/tag/v0.1.0
 [0.1.0]: https://github.com/structural-explainability/se-mapspec/releases/tag/v0.1.0
 
 <!-- markdownlint-enable MD024 -->

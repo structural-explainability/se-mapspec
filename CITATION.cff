@@ -1,16 +1,18 @@
 # ============================================================
 # CITATION.cff (How to cite this project)
 # ============================================================
-
-# REQ.UNIVERSAL: Professional open projects SHOULD include this file.
+# REQ: Professional open projects SHOULD include this file.
 # USAGE: See https://citation-file-format.github.io/ for details.
+# check with:
+# uvx cffconvert --validate
 
 cff-version: "1.2.0"
+message: "If you use this work, please cite it using the metadata in CITATION.cff."
 type: software
 
 title: "Structural Explainability Mapping Specification"
-version: "0.1.0"
-date-released: "2026-09-29"
+version: "0.2.0"
+date-released: "2026-12-17"
 
 authors:
   - family-names: Case
@@ -20,40 +22,39 @@ authors:
 
 repository-code: "https://github.com/structural-explainability/se-mapspec"
 url: "https://github.com/structural-explainability/se-mapspec"
-
 license: MIT
 
 abstract: >
   Mapping vocabulary and structural correspondence rules for the
-  Structural Explainability (SE) ecosystem. This repository defines
-  how artifacts correspond across systems while preserving structural integrity.
+  Structural Explainability (SE) ecosystem. se-mapspec defines how artifacts
+  correspond across systems while preserving structural integrity:
+  mapping primitives, relation patterns, allowed mapping forms,
+  and stable references between mapped elements.
+  It provides a canonical alignment schema and a Python command-line tool
+  that validates the schema and alignment records and inspects native
+  mapping artifacts from external specifications such as SSSOM.
+  Native artifacts remain authoritative and are preserved byte for byte.
+  Each inspection records its parsing attempts, checks native fields and rows
+  independently of the parser, and can write a deterministic JSON result
+  that names the exact code version used.
+  Support for each external specification comes from a separately installed
+  adapter, discovered through Python entry points and checked against
+  a shared contract.
 
 keywords:
-  # identity
-  - structural-explainability
-  - mapping-specification
-  - mapspec
-  - mapping-vocabulary
-  - correspondence-modeling
-  - schema-mapping
+  - command-line-tool
   - interoperability
-  - declarative-specification
-
-  # practices
-  - reproducible-systems
-  - declarative-specification
-  - data-driven-rules
-  - software-architecture
-  - system-governance
-
-  # ecosystem
+  - mapping-inspection
+  - mapping-specification
+  - mapping-vocabulary
+  - mapspec
+  - ontology-mapping
+  - plugin-architecture
+  - provenance
   - python
-  - github
-  - open-source
-  - uv
-  - ruff
-  - pyright
-  - hatchling
-  - zensical
-
-message: "If you use this work, please cite it using the metadata in this file."
+  - reproducibility
+  - research-software
+  - schema-mapping
+  - sssom
+  - structural-correspondence
+  - structural-explainability
