@@ -35,7 +35,7 @@
   },
   "tools": {
     "parser": "sssom-py/0.4.23",
-    "se_mapspec": "0.1.1.dev8+g983ae9ee6.d20261216",
+    "se_mapspec": "0.1.1.dev10+ga9f03dd82",
     "python": "3.15.0"
   },
   "parsing": {
