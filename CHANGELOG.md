@@ -11,6 +11,26 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ---
 
+## [0.2.1] - 2026-12-17
+
+### Added
+
+- CONTRIBUTING.md with development setup and validation steps.
+- README badges for tooling and workflow status.
+- README sections: Annotations, Changelog, Contributing, Documentation.
+
+### Changed
+
+- README links use full URLs so they work on PyPI.
+- README Python and license badges read their values from PyPI.
+- CITATION.cff and pyproject.toml note that their keyword lists must match.
+
+### Fixed
+
+- The changelog link for 0.2.0 pointed to the v0.1.0 release.
+
+---
+
 ## [0.2.0] - 2026-12-17
 
 ### Added
@@ -213,8 +233,9 @@ git commit -m "Record SSSOM inspection result"
 
 ## Links
 
-[Unreleased]: https://github.com/structural-explainability/se-mapspec/compare/v0.2.0...HEAD
-[0.2.0]: https://github.com/structural-explainability/se-mapspec/releases/tag/v0.1.0
+[Unreleased]: https://github.com/structural-explainability/se-mapspec/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/structural-explainability/se-mapspec/releases/tag/v0.2.1
+[0.2.0]: https://github.com/structural-explainability/se-mapspec/releases/tag/v0.2.0
 [0.1.0]: https://github.com/structural-explainability/se-mapspec/releases/tag/v0.1.0
 
 <!-- markdownlint-enable MD024 -->

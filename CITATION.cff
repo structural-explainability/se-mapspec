@@ -11,8 +11,8 @@ message: "If you use this work, please cite it using the metadata in CITATION.cf
 type: software
 
 title: "Structural Explainability Mapping Specification"
-version: "0.2.0"
-date-released: "2026-12-17"
+version: "0.2.1" # CUSTOM: Update with tag.
+date-released: "2026-12-17" # CUSTOM: Update with tag.
 
 authors:
   - family-names: Case
@@ -41,6 +41,7 @@ abstract: >
   adapter, discovered through Python entry points and checked against
   a shared contract.
 
+# REQ: Same keywords as pyproject.toml, alphabetical, no duplicates.
 keywords:
   - command-line-tool
   - interoperability

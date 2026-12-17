@@ -1,13 +1,26 @@
 # se-mapspec
 
+<!--
+REQ: This README is shown on PyPI; use full URLs, never relative links.
+REQ: Python and license badges read from PyPI (shields.io pypi/pyversions, pypi/l).
+REQ: Badge only workflows with their own triggers; a workflow that runs
+     only through workflow_call shows "no status".
+-->
+
+[![PyPI](https://img.shields.io/pypi/v/se-mapspec?logo=pypi&label=pypi)](https://pypi.org/project/se-mapspec/)
 [![Docs Site](https://img.shields.io/badge/docs-site-blue?logo=github)](https://structural-explainability.github.io/se-mapspec/)
 [![Repo](https://img.shields.io/badge/repo-GitHub-black?logo=github)](https://github.com/structural-explainability/se-mapspec)
-[![Python 3.15+](https://img.shields.io/badge/python-3.15%2B-blue?logo=python)](./pyproject.toml)
-[![License](https://img.shields.io/badge/license-MIT-yellow.svg)](./LICENSE)
+[![Python versions](https://img.shields.io/pypi/pyversions/se-mapspec?logo=python)](https://github.com/structural-explainability/se-mapspec/blob/main/pyproject.toml)
+[![uv managed](https://img.shields.io/badge/uv-managed-DE5FE9)](https://docs.astral.sh/uv/)
+[![ty type checked](https://img.shields.io/badge/ty-type_checked-2F80ED)](https://docs.astral.sh/ty/)
+[![Zensical docs](https://img.shields.io/badge/Zensical-docs-purple)](https://zensical.org/)
+[![License](https://img.shields.io/pypi/l/se-mapspec?color=yellow)](https://github.com/structural-explainability/se-mapspec/blob/main/LICENSE)
 
 [![CI](https://github.com/structural-explainability/se-mapspec/actions/workflows/ci-python-zensical.yml/badge.svg?branch=main)](https://github.com/structural-explainability/se-mapspec/actions/workflows/ci-python-zensical.yml)
-[![Docs](https://github.com/structural-explainability/se-mapspec/actions/workflows/deploy-zensical.yml/badge.svg?branch=main)](https://github.com/structural-explainability/se-mapspec/actions/workflows/deploy-zensical.yml)
+[![Docs-Deploy](https://github.com/structural-explainability/se-mapspec/actions/workflows/deploy-zensical.yml/badge.svg?branch=main)](https://github.com/structural-explainability/se-mapspec/actions/workflows/deploy-zensical.yml)
+[![Release](https://github.com/structural-explainability/se-mapspec/actions/workflows/release-pypi.yml/badge.svg)](https://github.com/structural-explainability/se-mapspec/actions/workflows/release-pypi.yml)
 [![Links](https://github.com/structural-explainability/se-mapspec/actions/workflows/links.yml/badge.svg?branch=main)](https://github.com/structural-explainability/se-mapspec/actions/workflows/links.yml)
+[![Dependabot](https://img.shields.io/badge/Dependabot-enabled-brightgreen.svg)](https://github.com/structural-explainability/se-mapspec/security)
 
 > Structural Explainability MapSpec:
 > mapping vocabulary and structural correspondence rules for the SE ecosystem.
@@ -85,14 +98,31 @@ uv run se_mapspec capabilities
 # https://github.com/structural-explainability/se-adapter-sssom
 ```
 
+## Annotations
+
+[.annotations/annotations.md](https://github.com/structural-explainability/se-mapspec/blob/main/.annotations/annotations.md)
+
+## Changelog
+
+[CHANGELOG.md](https://github.com/structural-explainability/se-mapspec/blob/main/CHANGELOG.md)
+
 ## Citation
 
-[CITATION.cff](./CITATION.cff)
+[CITATION.cff](https://github.com/structural-explainability/se-mapspec/blob/main/CITATION.cff)
+
+## Contributing
+
+See [CONTRIBUTING.md](https://github.com/structural-explainability/se-mapspec/blob/main/CONTRIBUTING.md)
+for development setup, validation, and contribution instructions.
+
+## Documentation
+
+- [Documentation](https://structural-explainability.github.io/se-mapspec/)
 
 ## License
 
-[LICENSE](./LICENSE)
+[MIT](https://github.com/structural-explainability/se-mapspec/blob/main/LICENSE)
 
 ## Manifest
 
-[SE_MANIFEST.toml](./SE_MANIFEST.toml)
+[SE_MANIFEST.toml](https://github.com/structural-explainability/se-mapspec/blob/main/SE_MANIFEST.toml)
