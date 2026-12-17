@@ -12,51 +12,21 @@ CLI DESIGN
     - Resolve paths within configurations relative to the configuration file.
     - Never silently overwrite native artifacts or existing results.
 
-INTEROPERABILITY COMMANDS
+OPERATIONS
+    Each operation reads its default configuration from the current working
+    directory, or the configuration path given as its positional argument.
 
-    Command       Alias    Default configuration   Status
-    -----------   -----    ---------------------   -----------
-    inspect       i        inspection.toml         Implemented
-    validate      v        validation.toml         Planned
-    compare       c        comparison.toml         Planned
-    translate     t        translation.toml        Planned
-    compose                composition.toml        Planned
-    capabilities           None required           Implemented
+    Operation     Alias    Default configuration
+    -----------   -----    ---------------------
+    inspect       i        inspection.toml
+    validate      v        validation.toml
+    compare       c        comparison.toml
+    translate     t        translation.toml
+    compose                composition.toml
+    capabilities           None required
 
-WRITING RESULTS
-    Operations are dry runs unless --write (-w) is given.
-    A dry run reports the result path it would create or replace.
-    With --write, the result file named in [output].path is written,
-    replacing any existing result, and the command says which.
-
-    uv run se-mapspec i examples/sssom/inspection.toml --write
-
-EXIT STATUS
-    0  Success.
-    1  The operation ran and the input was rejected or failed checks.
-    2  Usage error, or a missing or invalid configuration.
-
-DEFAULT USAGE
-    Configuration files are resolved from the current working directory.
-
-    uv run se-mapspec inspect
-    uv run se-mapspec validate
-    uv run se-mapspec compare
-    uv run se-mapspec translate
-    uv run se-mapspec compose
-    uv run se-mapspec capabilities
-
-SHORT USAGE
-    uv run se-mapspec i
-    uv run se-mapspec v
-    uv run se-mapspec c
-    uv run se-mapspec t
-
-EXPLICIT CONFIGURATION OVERRIDES
-    uv run se-mapspec i examples/sssom/inspection.toml
-    uv run se-mapspec v examples/sssom/validation.toml
-    uv run se-mapspec c examples/sssom/comparison.toml
-    uv run se-mapspec t examples/sssom/translation.toml
+    Which operations are available or planned is recorded in
+    se_mapspec.commands.capabilities and reported by `se-mapspec capabilities`.
 
 OPERATION RESPONSIBILITIES
     inspect:      Examine native mapping representations.
@@ -66,10 +36,21 @@ OPERATION RESPONSIBILITIES
     compose:      Compose mappings where their semantics permit.
     capabilities: Discover supported specifications and operations.
 
-EXISTING COMMANDS
-    uv run se-mapspec validate-schema [--path alignment-schema.toml] [--strict]
-    uv run se-mapspec validate-alignment --path examples/alignment.toml [--strict]
-    uv run se-mapspec check-version [--require-tag]
+WRITING RESULTS
+    Operations are dry runs unless --write (-w) is given.
+    A dry run reports the result path it would create or replace.
+    With --write, the result file named in [output].path is written,
+    replacing any existing result, and the command says which.
+
+EXIT STATUS
+    Operations:
+    0  Success.
+    1  The operation ran and the input was rejected or failed checks.
+    2  Usage error, or a missing or invalid configuration.
+
+    validate-schema, validate-alignment, check-version:
+    0  Success.
+    1  Any failure, including a missing file.
 
 HELP
     uv run se-mapspec --help
