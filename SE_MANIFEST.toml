@@ -2,9 +2,9 @@
 # SE_MANIFEST.toml (Repository Declaration)
 # ============================================================
 
-schema = "se-mapspec-schema"
+schema = "se-manifest-schema"
 schema_version = "0.6.1"
-schema_url = "https://raw.githubusercontent.com/structural-explainability/se-mapspec-schema/main/manifest-schema.toml"
+schema_url = "https://raw.githubusercontent.com/structural-explainability/se-manifest-schema/main/manifest-schema.toml"
 
 # === Framework Context ===
 
@@ -18,15 +18,26 @@ purpose = "Declares this repository's role in the Structural Explainability ecos
 [repository]
 organization = "structural-explainability"
 # WHY: Repo identity is defined structurally
-class = "mapping"
-summary = "Mapping vocabulary and structural correspondence rules for the SE ecosystem."
+name = "se-mapspec"
+class = "mapspec"
+kind = "specification"
+since = "2026"
+status = "active"
+summary = "Mapping vocabulary, structural correspondence rules, and shared adapter interfaces for the SE ecosystem."
+
+# === Layer Position ===
+
+[layer]
+# WHY: Declares the repository's role in the dependency graph
+role = "mapping-specification"
+space = "mapping"
 
 # === Dependency Declarations ===
 
 [depends]
 required = [
     { repository = "se-constitution", kind = "semantic", version = "main" },
-    { repository =  "se-kernel", kind = "semantic", version = "main" },
+    { repository = "se-kernel", kind = "semantic", version = "main" },
 ]
 optional = []
 
@@ -34,7 +45,14 @@ optional = []
 
 [provides]
 # WHY: Explicit artifact ownership (core to this repository)
-artifacts = ["mapping-primitives", "mapping-structure", "mapping-constraints"]
+artifacts = [
+    "mapping-primitives",
+    "mapping-structure",
+    "mapping-constraints",
+    "mapping-view",
+    "adapter-interface",
+    "adapter-contract",
+]
 
 # === Scope ===
 
@@ -44,13 +62,26 @@ includes = [
     "definition of mapping vocabulary",
     "definition of structural correspondence",
     "constraints on mapping expressions",
+    "definition of shared mapping views",
+    "definition of adapter interfaces and conformance requirements",
+    "representation-independent inspection, validation, comparison, and translation orchestration",
 ]
 
 excludes = [
-    "runtime transformations",
-    "adapters or connectors",
-    "domain semantics",
+    "definition of external mapping standards",
+    "representation-specific adapters or connectors",
+    "representation-specific parsing and serialization",
+    "domain-specific semantics or inference",
 ]
+
+# === Compatibility ===
+
+[compatibility]
+# WHY: Declares compatibility with foundational SE repositories
+constitution = "main"
+kernel = "main"
+
+# === Validation ===
 
 [validation]
 entrypoint = "none"
@@ -59,7 +90,7 @@ entrypoint = "none"
 
 [naming]
 # WHY: Declares expected repo-family naming convention
-pattern = "se-*"
+pattern = "se-mapspec"
 
 [governance]
 # WHY: Declares governing authority for this repository
@@ -69,6 +100,7 @@ authority = "structural-explainability"
 
 [citation]
 cff = "CITATION.cff"
+preferred = "CITATION.cff"
 
 [traceability]
 # WHY: Reserved for future identifier resolution
