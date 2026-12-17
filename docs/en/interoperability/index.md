@@ -11,7 +11,7 @@ without silently discarding native semantics.
 
 | Specification                                     | Development record            | Status                         |
 | ------------------------------------------------- | ----------------------------- | ------------------------------ |
-| [SSSOM](https://mapping-commons.github.io/sssom/) | [SSSOM integration](sssom.md) | Initial inspection operational |
+| [SSSOM](https://mapping-commons.github.io/sssom/) | [SSSOM integration](sssom.md) | Inspection in se-adapter-sssom |
 | EDOAL                                             | Pending                       | Candidate                      |
 | MMT                                               | Pending                       | Candidate                      |
 | SE MapSpec                                        | Pending                       | Native alignment support       |

@@ -62,16 +62,9 @@ keywords = ["structural-explainability", "mapping"]
 # REQ: Keep runtime dependencies minimal and focused on essential functionality.
 dependencies = []
 
-# REQ: Declare dependencies for optional runtime capabilities as named extras.
-# WHY: Consumers can select interoperability capabilities without installing
-# dependencies for capabilities they do not need.
-optional-dependencies.sssom = [
-    # OPT: Simple Standard for Sharing Ontology Mappings (SSSOM)
-    # WHY: Provides associated vocabulary, SEMAPV: Semantic Mapping Vocabulary, for describing how mappings were established.
-    # sssom-py for Parsing, validation, merging, comparison, querying
-    # sssom-pydantic for Typed Python models and mapping operations
-    "sssom>=0.4.23", # WHY: Reuse established SSSOM parsing and validation.
-]
+# OBS: Adapters for specific mapping specifications (for example SSSOM)
+#      are separate distributions (se-adapter-<id>), found through the
+#      "se_mapspec.adapters" entry point group. se-mapspec depends on none.
 
 # === 5. PROJECT URLS ===
 urls.Changelog = "https://github.com/structural-explainability/se-mapspec/blob/main/CHANGELOG.md"
@@ -94,11 +87,10 @@ se_mapspec = "se_mapspec.cli:main"
 # but are not runtime dependencies or optional features of the published package.
 dev = [
     # REQ: External packages used for linting, testing, type checking, etc.
-    "pytest",            # WHY: Test framework for unit and integration tests.
-    "pytest-cov",        # WHY: Test coverage reporting for quality metrics and CI gating.
-    "ruff",              # WHY: Fast linting and formatting for Python code.
-    "ty",                # WHY: Type checking for static analysis and type safety.
-    "se-mapspec[sssom]", # WHY: Include optional interoperability capabilities in development.
+    "pytest",     # WHY: Test framework for unit and integration tests.
+    "pytest-cov", # WHY: Test coverage reporting for quality metrics and CI gating.
+    "ruff",       # WHY: Fast linting and formatting for Python code.
+    "ty",         # WHY: Type checking for static analysis and type safety.
 ]
 docs = [
     # REQ: External packages used to generate project documentation.

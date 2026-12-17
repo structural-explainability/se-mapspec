@@ -4,19 +4,21 @@ USAGE
     uv run se_mapspec capabilities
 
 EXIT STATUS
-    0  Capabilities reported.
-    2  A packaged adapter configuration is invalid.
+    0  Capabilities reported, including when no adapters are installed.
 
-REQ: Report from the adapter registry and packaged configurations,
-     not from a hand-maintained list.
-REQ: Report whether each adapter's optional dependency is installed.
+REQ: Report adapters found through entry points, not a hand-maintained list.
+REQ: Report each adapter's distribution, version, and parser version.
+REQ: Report adapters that failed discovery, with the reason.
 """
 
 from importlib.metadata import PackageNotFoundError, version
 from typing import Final
 
-from se_mapspec.adapters import INSPECTORS
-from se_mapspec.configuration import ConfigError, adapter_ids, load_adapter_config
+from se_mapspec.adapters import (
+    ADAPTER_API_VERSION,
+    ENTRY_POINT_GROUP,
+    discover_adapters,
+)
 
 __all__ = ["run"]
 
@@ -41,34 +43,32 @@ PLANNED_OPERATIONS: Final[tuple[str, ...]] = (
 
 
 def run() -> int:
-    """Print supported operations and adapters."""
+    """Print supported operations and installed adapters."""
     print(f"{TAG} se-mapspec {_installed('se-mapspec') or 'unknown'}")
+    print(f"{TAG} Adapter API: {ADAPTER_API_VERSION}")
     print(f"{TAG} Operations: {', '.join(OPERATIONS)}")
     print(f"{TAG} Planned operations: {', '.join(PLANNED_OPERATIONS)}")
 
-    for adapter_id in adapter_ids():
-        try:
-            adapter = load_adapter_config(adapter_id)
-        except ConfigError as exc:
-            print(f"{TAG} ERROR: {exc}")
-            return 2
-        operations = ["inspect"] if adapter.id in INSPECTORS else []
-        installed = _installed(adapter.parser_distribution)
-        parser = (
-            f"{adapter.parser_distribution} {installed}"
-            if installed
-            else f"{adapter.parser_distribution} not installed "
-            f"(uv sync --extra {adapter.id})"
-        )
-        print(f"{TAG} Adapter: {adapter.id}")
+    discovery = discover_adapters()
+    if not discovery.adapters:
+        print(f"{TAG} Adapters: none installed (entry point group {ENTRY_POINT_GROUP})")
+    for installed in discovery.adapters.values():
+        config = installed.adapter.config
+        parser = _installed(config.parser_distribution)
+        print(f"{TAG} Adapter: {config.id}")
+        print(f"{TAG}   distribution: {installed.distribution} {installed.version}")
         print(
-            f"{TAG}   specification: {adapter.specification} ({adapter.specification_url})"
+            f"{TAG}   specification: {config.specification} ({config.specification_url})"
         )
-        print(f"{TAG}   format: {adapter.format}")
-        print(f"{TAG}   parser: {parser}")
-        print(f"{TAG}   operations: {', '.join(operations) or 'none'}")
-        for item in adapter.limitations:
+        print(f"{TAG}   format: {config.format}")
+        print(
+            f"{TAG}   parser: {config.parser_distribution} {parser or 'not installed'}"
+        )
+        print(f"{TAG}   operations: inspect")
+        for item in config.limitations:
             print(f"{TAG}   limitation: {item.feature} ({item.reason})")
+    for problem in discovery.problems:
+        print(f"{TAG} WARNING: {problem}")
     return 0
 
 

@@ -1,0 +1,30 @@
+# ============================================================
+# tests/data/toy.toml
+# ============================================================
+# WHAT: Adapter configuration for the toy adapter used in core tests.
+# WHY: Test adapter discovery, inspection, and results without
+#      depending on any real mapping specification.
+# ============================================================
+
+config_version = 1
+
+[adapter]
+id = "toy"
+specification = "Toy"
+specification_url = "https://example.org/toy"
+format = "toy-tsv"
+
+[parser]
+distribution = "se-mapspec"
+
+[projection.required]
+source_id = "source"
+relation_id = "relation"
+target_id = "target"
+
+[projection.optional]
+note = "justification"
+
+[[limitations]]
+feature = "everything"
+reason = "test_only"

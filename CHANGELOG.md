@@ -16,13 +16,20 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
   and an `[output]` result path; dry run unless `--write` (`-w`).
 - Deterministic JSON inspection results with input digests and tool versions.
 - Native field and row checks independent of the parser verdict.
-- SSSOM projection read from the packaged adapter configuration.
+- Adapter interface (`Adapter`, `Inspector`, adapter API version 1)
+  and discovery through the `se_mapspec.adapters` entry point group.
+- `se_mapspec.testing.check_adapter`: contract checks any adapter can run.
+- Inspection results record the adapter distribution and version
+  (result version 2).
+- SSSOM support lives in the separate `se-adapter-sssom` distribution.
 
 ### Changed
 
 - Updated to Python 3.15.
 - Updated with pup-up@latest.
-- Updated Changelog procedures.
+- Updated Changelog procedures, adding a procedure for recording results.
+- uv rebuilds the editable install when the commit or tags change,
+  so the reported version names the current commit.
 
 ---
 
@@ -129,11 +136,8 @@ uv run python -m twine check @artifacts
 # Verify that the wheel contains the canonical schema.
 uv run python -c "from pathlib import Path; from zipfile import ZipFile; wheels = list(Path('dist').glob('*.whl')); assert len(wheels) == 1, 'Expected exactly one wheel'; names = ZipFile(wheels[0]).namelist(); assert 'se_mapspec/alignment-schema.toml' in names, 'Packaged schema missing'; print('Wheel schema verified')"
 
-# Inspect the SSSOM example (dry run; expect exit 0).
-uv run se_mapspec inspect examples/sssom/inspection-mp_hp_eye_impc.toml
-
-# Validate the SSSOM example with the locked sssom-py (silent on success).
-uv run sssom validate examples/sssom/mp_hp_eye_impc.sssom.tsv
+# Report capabilities (expect exit 0; adapters install separately).
+uv run se_mapspec capabilities
 ```
 
 ### Task 3. Commit, push, tag
@@ -161,6 +165,8 @@ git push origin :refs/tags/vX.Z.Y
 ## Record Results (As Needed)
 
 Not part of a release.
+Run in the repository that holds the example,
+usually an adapter repository such as se-adapter-sssom.
 A recorded result names the commit that produced it, so:
 
 - commit code before the run and
@@ -189,7 +195,7 @@ The `g` part is the commit the result will name.
 ### RR 3. Run and write the result
 
 ```shell
-uv run se_mapspec inspect examples/sssom/inspection-mp_hp_eye_impc.toml --write
+uv run se_mapspec inspect examples/inspection-mp_hp_eye_impc.toml --write
 ```
 
 ### RR 4. Commit the result

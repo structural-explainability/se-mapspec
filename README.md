@@ -75,11 +75,14 @@ code .
 ```shell
 uv sync
 
+# List commands (prints help).
 uv run python -m se_mapspec
 
-uv run se_mapspec i examples/sssom/inspection-mp_hp_eye_impc.toml
+# List supported specifications and adapters.
+uv run se_mapspec capabilities
 
-uv run se_mapspec i examples/sssom/inspection-mp_hp_eye_impc.toml -write
+# Inspection needs an adapter, for example:
+# https://github.com/structural-explainability/se-adapter-sssom
 ```
 
 ## Citation

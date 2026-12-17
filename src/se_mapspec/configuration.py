@@ -2,21 +2,21 @@
 
 Operation configurations (for example inspection.toml) describe one run:
 which adapter, which native artifact, which parsing modes, where results go.
-Adapter configurations (src/se_mapspec/config/adapters/*.toml) describe
+Adapter configurations (one TOML file inside each adapter package) describe
 one specification: its identity, parser, projection rules, and limitations.
 
 REQ: Resolve paths inside an operation configuration relative to that file.
 REQ: Report every configuration problem with the file and key involved.
-REQ: Adapter configurations are package data and travel with the wheel.
+REQ: Each adapter package ships its own configuration as package data.
 
 USAGE
     from se_mapspec.configuration import load_inspection_config
-    config = load_inspection_config(Path("examples/sssom/inspection.toml"))
+    config = load_inspection_config(Path("examples/inspection.toml"))
 """
 
 from collections.abc import Mapping
 from dataclasses import dataclass, fields
-from importlib.resources import files
+from importlib.resources.abc import Traversable
 from pathlib import Path
 import tomllib
 from typing import Any, Final
@@ -29,7 +29,6 @@ __all__ = [
     "ConfigError",
     "InspectionConfig",
     "Limitation",
-    "adapter_ids",
     "load_adapter_config",
     "load_inspection_config",
 ]
@@ -46,9 +45,6 @@ PARSING_MODES: Final[tuple[str, ...]] = ("strict", "permissive")
 REQUIRED_VIEW_FIELDS: Final[frozenset[str]] = frozenset(
     {"source", "relation", "target"}
 )
-
-PACKAGE_NAME: Final[str] = "se_mapspec"
-ADAPTER_CONFIG_DIR: Final[str] = "config/adapters"
 
 
 class ConfigError(Exception):
@@ -85,27 +81,18 @@ class AdapterConfig:
         return {**self.required_projection, **self.optional_projection}
 
 
-def adapter_ids() -> tuple[str, ...]:
-    """List adapters that have a packaged configuration file."""
-    directory = files(PACKAGE_NAME).joinpath(ADAPTER_CONFIG_DIR)
-    return tuple(
-        sorted(
-            entry.name.removesuffix(".toml")
-            for entry in directory.iterdir()
-            if entry.name.endswith(".toml")
-        )
-    )
+def load_adapter_config(resource: Traversable) -> AdapterConfig:
+    """Load and check one adapter's configuration file.
 
-
-def load_adapter_config(adapter_id: str) -> AdapterConfig:
-    """Load and check the packaged configuration for one adapter."""
-    if adapter_id not in adapter_ids():
-        known = ", ".join(adapter_ids()) or "none"
-        raise ConfigError(f"Unknown adapter '{adapter_id}'. Known adapters: {known}.")
-    resource = files(PACKAGE_NAME).joinpath(ADAPTER_CONFIG_DIR, f"{adapter_id}.toml")
-    label = f"adapter configuration {adapter_id}.toml"
+    Args:
+        resource: The adapter's TOML file, usually found with
+            importlib.resources.files(<adapter package>).joinpath("<id>.toml").
+    """
+    label = f"adapter configuration {resource.name}"
     try:
         data = tomllib.loads(resource.read_text(encoding="utf-8"))
+    except OSError as exc:
+        raise ConfigError(f"{label}: cannot read file: {exc}") from exc
     except tomllib.TOMLDecodeError as exc:
         raise ConfigError(f"{label}: {exc}") from exc
 
@@ -126,10 +113,6 @@ def load_adapter_config(adapter_id: str) -> AdapterConfig:
         optional_projection=optional,
         limitations=_limitations(data, label),
     )
-    if config.id != adapter_id:
-        raise ConfigError(
-            f"{label}: [adapter].id is '{config.id}', expected '{adapter_id}'."
-        )
     _check_projection(config, label)
     return config
 

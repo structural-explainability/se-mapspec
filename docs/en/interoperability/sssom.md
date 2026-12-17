@@ -1,5 +1,10 @@
 # SSSOM Interoperability
 
+> The SSSOM adapter moved to its own repository,
+> [se-adapter-sssom](https://github.com/structural-explainability/se-adapter-sssom).
+> Development continues there. The records below are kept as history;
+> their paths and commands refer to se-mapspec at commit `0dd794a`.
+
 ## Purpose
 
 Enable MapSpec to inspect and eventually exchange mappings

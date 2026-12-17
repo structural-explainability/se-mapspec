@@ -2,8 +2,11 @@
 
 USAGE
     uv run se_mapspec inspect                       # ./inspection.toml, dry run
-    uv run se_mapspec i examples/sssom/inspection.toml
-    uv run se_mapspec i examples/sssom/inspection.toml --write
+    uv run se_mapspec i examples/inspection.toml
+    uv run se_mapspec i examples/inspection.toml --write
+
+    Requires an installed adapter for the configured [inspection].adapter,
+    for example se-adapter-sssom. List adapters: uv run se_mapspec capabilities
 
 EXIT STATUS
     0  Inspection ran; a declared parsing mode accepted the artifact,
@@ -11,7 +14,7 @@ EXIT STATUS
     1  Inspection ran; every mode rejected the artifact, required native
        fields were missing, or native rows produced no mapping view.
     2  Inspection could not run: missing or invalid configuration,
-       missing input, or a missing optional dependency.
+       missing input, or no installed adapter for the configured id.
 
 REQ: Report the configuration path being used.
 REQ: Without --write, change no files; report what would be written.
@@ -21,11 +24,10 @@ REQ: With --write, say whether a result was created or replaced.
 from pathlib import Path
 from typing import Any, Final
 
-from se_mapspec.adapters import INSPECTORS
+from se_mapspec.adapters import discover_adapters
 from se_mapspec.configuration import (
     AdapterConfig,
     ConfigError,
-    load_adapter_config,
     load_inspection_config,
 )
 from se_mapspec.interop import FieldCheck, MappingInspection
@@ -54,37 +56,49 @@ def run(*, config_path: Path | None = None, write: bool = False) -> int:
     if not path.is_file():
         print(f"{TAG} ERROR: configuration not found: {path.resolve()}")
         print(f"{TAG} Run from a folder containing {DEFAULT_CONFIG}, or pass a path:")
-        print(f"{TAG}   uv run se_mapspec inspect examples/sssom/inspection.toml")
+        print(f"{TAG}   uv run se_mapspec inspect examples/inspection.toml")
         return EXIT_CANNOT_RUN
     print(f"{TAG} Configuration: {path}")
 
     try:
         config = load_inspection_config(path)
-        adapter = load_adapter_config(config.adapter)
     except ConfigError as exc:
         print(f"{TAG} ERROR: {exc}")
         return EXIT_CANNOT_RUN
 
-    inspector = INSPECTORS.get(adapter.id)
-    if inspector is None:
-        print(f"{TAG} ERROR: adapter '{adapter.id}' does not support inspection yet.")
+    discovery = discover_adapters()
+    for problem in discovery.problems:
+        print(f"{TAG} WARNING: {problem}")
+    installed = discovery.adapters.get(config.adapter)
+    if installed is None:
+        names = ", ".join(discovery.adapters) or "none"
+        print(f"{TAG} ERROR: no installed adapter '{config.adapter}'.")
+        print(f"{TAG} Installed adapters: {names}.")
+        print(f"{TAG} Install the distribution that provides it, by convention:")
+        print(f"{TAG}   uv add se-adapter-{config.adapter}")
         return EXIT_CANNOT_RUN
+    adapter = installed.adapter.config
     if not config.input_path.is_file():
         print(f"{TAG} ERROR: input not found: {config.input_path}")
         print(f"{TAG} [input].path is resolved relative to {path}.")
         return EXIT_CANNOT_RUN
 
     print(f"{TAG} Input: {config.input_path}")
-    print(f"{TAG} Adapter: {adapter.id} ({adapter.specification})")
+    print(
+        f"{TAG} Adapter: {adapter.id} ({adapter.specification}) from "
+        f"{installed.distribution} {installed.version}"
+    )
     try:
-        inspection = inspector(config.input_path, modes=config.modes, adapter=adapter)
+        inspection = installed.adapter.inspect(
+            config.input_path, modes=config.modes, config=adapter
+        )
     except ModuleNotFoundError as exc:
         print(f"{TAG} ERROR: {exc}")
-        print(f"{TAG} Install the optional dependency: uv sync --extra {adapter.id}")
+        print(f"{TAG} Reinstall the adapter distribution: {installed.distribution}")
         return EXIT_CANNOT_RUN
 
     _report(inspection, adapter)
-    _save(config.output_path, inspection_result(config, adapter, inspection), write)
+    _save(config.output_path, inspection_result(config, installed, inspection), write)
     return EXIT_OK if inspection.ok else EXIT_REJECTED
 
 

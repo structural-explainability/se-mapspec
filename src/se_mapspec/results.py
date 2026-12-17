@@ -17,20 +17,23 @@ from pathlib import Path
 import platform
 from typing import Any, Final
 
-from se_mapspec.configuration import AdapterConfig, InspectionConfig
+from se_mapspec.adapters import InstalledAdapter
+from se_mapspec.configuration import InspectionConfig
 from se_mapspec.interop import FieldCheck, MappingInspection
 
 __all__ = ["RESULT_VERSION", "inspection_result", "write_result"]
 
-RESULT_VERSION: Final[int] = 1
+# WHY: Version 2 records the adapter distribution and adapter API version.
+RESULT_VERSION: Final[int] = 2
 
 
 def inspection_result(
     config: InspectionConfig,
-    adapter: AdapterConfig,
+    installed: InstalledAdapter,
     inspection: MappingInspection,
 ) -> dict[str, Any]:
     """Describe one inspection run as plain JSON-ready data."""
+    adapter = installed.adapter.config
     base = config.path.resolve().parent
     return {
         "result_version": RESULT_VERSION,
@@ -53,6 +56,9 @@ def inspection_result(
             "id": adapter.id,
             "specification": adapter.specification,
             "specification_url": adapter.specification_url,
+            "distribution": installed.distribution,
+            "version": installed.version,
+            "api_version": installed.adapter.api_version,
             "limitations": [asdict(item) for item in adapter.limitations],
         },
         "tools": {
