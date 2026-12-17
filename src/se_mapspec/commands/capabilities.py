@@ -1,7 +1,7 @@
 """CLI command to report supported specifications and operations.
 
 USAGE
-    uv run se_mapspec capabilities
+    uv run se-mapspec capabilities
 
 EXIT STATUS
     0  Capabilities reported, including when no adapters are installed.

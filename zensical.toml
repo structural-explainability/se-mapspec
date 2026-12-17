@@ -27,11 +27,11 @@
 # ============================================================
 
 [project]
-site_name = "Docs" # CUSTOM: Name shown in the browser tab.
+site_name = "SE MapSpec" # CUSTOM: Name shown in the browser tab.
 site_url = "https://structural-explainability.github.io/se-mapspec/"
 repo_url = "https://github.com/structural-explainability/se-mapspec"
 repo_name = "se-mapspec"
-site_description = "Project Documentation" # CUSTOM: Short description.
+site_description = "Mapping vocabulary, structural correspondence rules, and adapter-based inspection of native mapping artifacts for Structural Explainability." # CUSTOM: Short description.
 docs_dir = "docs"
 site_dir = "site" # WHY: Generated output; ignored by Git.
 edit_uri = "edit/main/docs/" # WHY: "Edit this page" links to GitHub.

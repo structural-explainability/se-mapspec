@@ -1,0 +1,85 @@
+# ============================================================
+# .github/workflows/release-pypi-versions.yml
+# ============================================================
+# WHAT: A GitHub Actions workflow that runs the test suite on each
+#       Python version this package supports.
+#
+# WHEN: Use for packages published to PyPI that other projects may
+#       install on an earlier Python version than .python-version.
+#
+# TRIGGER: Runs when changes are pushed to main or a pull request targets
+#          main. It can also be started manually.
+#
+# WHY: A package should only claim the Python versions it is tested on.
+#
+# REQ: Keep the matrix in step with requires-python and the
+#      "Programming Language :: Python :: 3.x" classifiers in pyproject.toml.
+# REQ: pyproject.toml MUST have a dependency group named "dev" with pytest.
+# REQ: CI MUST validate only; it never persists file changes or deploys.
+# OBS: The main CI workflow still runs on the version in .python-version.
+# ============================================================
+
+name: Release (PyPI versions)
+
+on:
+  push:
+    branches: [main] # WHY: Validate on every push to GitHub branch `main`.
+  pull_request:
+    branches: [main] # WHY: Validate pull requests before merge.
+  workflow_dispatch: # WHY: Allow manual trigger from Actions tab.
+
+permissions:
+  contents: read # WHY: Least privilege; checks only read repository contents.
+
+concurrency:
+  group: release-pypi-versions-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+  # WHY: Cancel a running check when new code is pushed to the same branch.
+
+env:
+  PYTHONUNBUFFERED: "1" # WHY: Display Python output immediately in CI logs.
+  UV_FROZEN: "1" # WHY: Use the committed lockfile without updating it.
+
+jobs:
+  test:
+    name: Tests on Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false # WHY: Report every failing version, not just the first.
+      matrix:
+        python-version: ["3.14", "3.15"]
+
+    steps:
+      - name: A1) Checkout repository code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: A2) Install uv (with caching and uv.lock awareness)
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+
+      - name: A3) Install this matrix Python
+        shell: bash
+        env:
+          PYTHON_VERSION: ${{ matrix.python-version }}
+        run: uv python install "$PYTHON_VERSION"
+
+      - name: A4) Install the project and the dev group from the lockfile
+        shell: bash
+        env:
+          PYTHON_VERSION: ${{ matrix.python-version }}
+        run: uv sync --frozen --python "$PYTHON_VERSION" --no-default-groups --group dev
+        # WHY: Install only what tests need; docs tooling is not required here.
+        # REQ: CI MUST fail rather than update a stale or incompatible lockfile.
+
+      - name: A5) Show tool versions
+        run: |
+          uv --version
+          uv run --frozen --no-sync python --version
+
+      - name: A6) Run pytest
+        run: uv run --frozen --no-sync python -m pytest

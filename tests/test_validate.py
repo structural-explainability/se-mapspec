@@ -59,11 +59,6 @@ def test_no_unknown_fields() -> None:
     assert any("unknown" in s for s in issues({**VALID, "conclusion": "safe"}))
 
 
-def test_current_schema_forbids_equal_local_ids() -> None:
-    row = {**VALID, "target_id": VALID["source_id"]}
-    assert any("must differ" in s for s in issues(row))
-
-
 def test_optional_evidence_required_when_schema_says_so() -> None:
     schema = deepcopy(SCHEMA)
     schema["validation"]["traceability"]["evidence_required_when_human_validated"] = (

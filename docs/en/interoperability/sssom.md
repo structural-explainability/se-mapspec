@@ -181,7 +181,7 @@ in a reproducible result.
 Command:
 
 ```powershell
-uv run se_mapspec inspect examples/sssom/inspection-mp_hp_eye_impc.toml --write
+uv run se-mapspec inspect examples/sssom/inspection-mp_hp_eye_impc.toml --write
 ```
 
 Result: `examples/sssom/output/inspection-mp_hp_eye_impc.json`

@@ -1,12 +1,12 @@
 """CLI command to inspect a native mapping artifact.
 
 USAGE
-    uv run se_mapspec inspect                       # ./inspection.toml, dry run
-    uv run se_mapspec i examples/inspection.toml
-    uv run se_mapspec i examples/inspection.toml --write
+    uv run se-mapspec inspect                       # ./inspection.toml, dry run
+    uv run se-mapspec i examples/inspection.toml
+    uv run se-mapspec i examples/inspection.toml --write
 
     Requires an installed adapter for the configured [inspection].adapter,
-    for example se-adapter-sssom. List adapters: uv run se_mapspec capabilities
+    for example se-adapter-sssom. List adapters: uv run se-mapspec capabilities
 
 EXIT STATUS
     0  Inspection ran; a declared parsing mode accepted the artifact,
@@ -56,7 +56,7 @@ def run(*, config_path: Path | None = None, write: bool = False) -> int:
     if not path.is_file():
         print(f"{TAG} ERROR: configuration not found: {path.resolve()}")
         print(f"{TAG} Run from a folder containing {DEFAULT_CONFIG}, or pass a path:")
-        print(f"{TAG}   uv run se_mapspec inspect examples/inspection.toml")
+        print(f"{TAG}   uv run se-mapspec inspect examples/inspection.toml")
         return EXIT_CANNOT_RUN
     print(f"{TAG} Configuration: {path}")
 

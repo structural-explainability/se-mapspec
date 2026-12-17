@@ -29,7 +29,7 @@ WRITING RESULTS
     With --write, the result file named in [output].path is written,
     replacing any existing result, and the command says which.
 
-    uv run se_mapspec i examples/sssom/inspection.toml --write
+    uv run se-mapspec i examples/sssom/inspection.toml --write
 
 EXIT STATUS
     0  Success.
@@ -39,24 +39,24 @@ EXIT STATUS
 DEFAULT USAGE
     Configuration files are resolved from the current working directory.
 
-    uv run se_mapspec inspect
-    uv run se_mapspec validate
-    uv run se_mapspec compare
-    uv run se_mapspec translate
-    uv run se_mapspec compose
-    uv run se_mapspec capabilities
+    uv run se-mapspec inspect
+    uv run se-mapspec validate
+    uv run se-mapspec compare
+    uv run se-mapspec translate
+    uv run se-mapspec compose
+    uv run se-mapspec capabilities
 
 SHORT USAGE
-    uv run se_mapspec i
-    uv run se_mapspec v
-    uv run se_mapspec c
-    uv run se_mapspec t
+    uv run se-mapspec i
+    uv run se-mapspec v
+    uv run se-mapspec c
+    uv run se-mapspec t
 
 EXPLICIT CONFIGURATION OVERRIDES
-    uv run se_mapspec i examples/sssom/inspection.toml
-    uv run se_mapspec v examples/sssom/validation.toml
-    uv run se_mapspec c examples/sssom/comparison.toml
-    uv run se_mapspec t examples/sssom/translation.toml
+    uv run se-mapspec i examples/sssom/inspection.toml
+    uv run se-mapspec v examples/sssom/validation.toml
+    uv run se-mapspec c examples/sssom/comparison.toml
+    uv run se-mapspec t examples/sssom/translation.toml
 
 OPERATION RESPONSIBILITIES
     inspect:      Examine native mapping representations.
@@ -67,13 +67,13 @@ OPERATION RESPONSIBILITIES
     capabilities: Discover supported specifications and operations.
 
 EXISTING COMMANDS
-    uv run se_mapspec validate-schema [--path alignment-schema.toml] [--strict]
-    uv run se_mapspec validate-alignment --path examples/alignment.toml [--strict]
-    uv run se_mapspec check-version [--require-tag]
+    uv run se-mapspec validate-schema [--path alignment-schema.toml] [--strict]
+    uv run se-mapspec validate-alignment --path examples/alignment.toml [--strict]
+    uv run se-mapspec check-version [--require-tag]
 
 HELP
-    uv run se_mapspec --help
-    uv run se_mapspec <command> --help
+    uv run se-mapspec --help
+    uv run se-mapspec <command> --help
 """
 
 import argparse
@@ -126,7 +126,7 @@ def _run_capabilities(_args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     """Construct the MapSpec command-line argument parser."""
     parser = argparse.ArgumentParser(
-        prog="se_mapspec",
+        prog="se-mapspec",
         description="Validate MapSpec alignment schemas and structural mapping records.",
     )
     subparsers = parser.add_subparsers(dest="command")

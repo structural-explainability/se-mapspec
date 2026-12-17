@@ -5,7 +5,7 @@
 
 [meta]
 schema = "se-mapspec-alignment-schema-1"
-version = "0.1.0"
+version = "0.2.0"
 status = "draft"
 title = "SE Mapspec Alignment Schema"
 purpose = "Defines required fields, allowed values, and validation rules for Structural Explainability alignment records."
@@ -105,7 +105,12 @@ require_confidence_range = true
 require_boolean_human_validated = true
 
 [validation.identity]
-source_id_must_not_equal_target_id = true
+# WHY: Identical identifier strings may occur in independently
+#      defined systems, representations, versions, or contexts.
+#      Identifier equality alone establishes neither entity
+#      identity nor the validity of a correspondence.
+#      Reflexive mappings are also permitted.
+source_id_must_not_equal_target_id = false
 
 [validation.traceability]
 evidence_required_when_human_validated = false

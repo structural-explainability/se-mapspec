@@ -11,6 +11,28 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 ---
 
+## [0.3.0] - 2026-12-17
+
+### Added
+
+- Support for Python 3.14.
+- Workflow `release-pypi-versions.yml` runs the tests on Python 3.14 and 3.15.
+
+### Changed
+
+- README.md to be user-focused.
+- Docs site name and description.
+- Release procedure runs twine through `uvx`.
+- Renamed the CLI executable from `se_mapspec` to `se-mapspec`.
+- Alignment schema 0.2.0 permits equal source and target identifiers.
+  Identifier equality alone does not establish entity identity.
+
+### Removed
+
+- Record Results procedure; experiments run in pilot repositories.
+
+---
+
 ## [0.2.1] - 2026-12-17
 
 ### Added
@@ -76,8 +98,8 @@ and this project adheres to **[Semantic Versioning](https://semver.org/spec/v2.0
 
 We use **SemVer**:
 
-- **MAJOR** - Breaking changes to artifact structure or validation semantics.
-- **MINOR** - Backward-compatible additions to schema or validation rules.
+- **MAJOR** - Breaking changes.
+- **MINOR** - Backward-compatible additions.
 - **PATCH** - Fixes, documentation, and tooling.
 
 Package versions are derived from Git tags. Tag `vX.Y.Z` to release.
@@ -138,11 +160,11 @@ uvx --with packaging validate-pyproject pyproject.toml
 
 ```shell
 # Check release metadata.
-uv run se_mapspec check-version
+uv run se-mapspec check-version
 
 # Validate the canonical schema and example.
-uv run se_mapspec validate-schema --strict
-uv run se_mapspec validate-alignment --path examples/alignment.toml --strict
+uv run se-mapspec validate-schema --strict
+uv run se-mapspec validate-alignment --path examples/alignment.toml --strict
 
 # Remove old build artifacts.
 Remove-Item -Recurse -Force dist -ErrorAction SilentlyContinue
@@ -155,13 +177,13 @@ $artifacts = Get-ChildItem dist -File |
     Where-Object { $_.Name -match '\.(whl|tar\.gz)$' } |
     Select-Object -ExpandProperty FullName
 
-uv run python -m twine check @artifacts
+uvx twine check @artifacts
 
 # Verify that the wheel contains the canonical schema.
 uv run python -c "from pathlib import Path; from zipfile import ZipFile; wheels = list(Path('dist').glob('*.whl')); assert len(wheels) == 1, 'Expected exactly one wheel'; names = ZipFile(wheels[0]).namelist(); assert 'se_mapspec/alignment-schema.toml' in names, 'Packaged schema missing'; print('Wheel schema verified')"
 
 # Report capabilities (expect exit 0; adapters install separately).
-uv run se_mapspec capabilities
+uv run se-mapspec capabilities
 ```
 
 ### Task 3. Commit, push, tag
@@ -186,54 +208,10 @@ git tag -d vX.Z.Y
 git push origin :refs/tags/vX.Z.Y
 ```
 
-## Record Results (As Needed)
-
-Not part of a release.
-Run in the repository that holds the example,
-usually an adapter repository such as se-adapter-sssom.
-A recorded result names the commit that produced it, so:
-
-- commit code before the run and
-- commit the result separately afterward.
-
-### RR 1. Commit code
-
-```shell
-git add -A
-git commit -m "Describe the code change"
-git status --short
-```
-
-`git status --short` must print nothing.
-
-### RR 2. Confirm the version
-
-```shell
-uv run se_mapspec capabilities
-```
-
-The first line must show a version with no `.d` suffix,
-for example `0.1.1.dev9+gc8d256140`.
-The `g` part is the commit the result will name.
-
-### RR 3. Run and write the result
-
-```shell
-uv run se_mapspec inspect examples/inspection-mp_hp_eye_impc.toml --write
-```
-
-### RR 4. Commit the result
-
-Commit the result file together with its development record.
-
-```shell
-git add -A
-git commit -m "Record SSSOM inspection result"
-```
-
 ## Links
 
-[Unreleased]: https://github.com/structural-explainability/se-mapspec/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/structural-explainability/se-mapspec/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/structural-explainability/se-mapspec/releases/tag/v0.3.0
 [0.2.1]: https://github.com/structural-explainability/se-mapspec/releases/tag/v0.2.1
 [0.2.0]: https://github.com/structural-explainability/se-mapspec/releases/tag/v0.2.0
 [0.1.0]: https://github.com/structural-explainability/se-mapspec/releases/tag/v0.1.0

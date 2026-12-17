@@ -46,12 +46,13 @@ optional = []
 [provides]
 # WHY: Explicit artifact ownership (core to this repository)
 artifacts = [
+    "adapter-contract",
+    "adapter-interface",
+    "alignment-schema.toml",
+    "mapping-constraints",
     "mapping-primitives",
     "mapping-structure",
-    "mapping-constraints",
     "mapping-view",
-    "adapter-interface",
-    "adapter-contract",
 ]
 
 # === Scope ===
@@ -64,7 +65,8 @@ includes = [
     "constraints on mapping expressions",
     "definition of shared mapping views",
     "definition of adapter interfaces and conformance requirements",
-    "representation-independent inspection, validation, comparison, and translation orchestration",
+    "definition and validation of native MapSpec alignment records",
+    "representation-independent inspection, validation, comparison, translation, and composition orchestration",
 ]
 
 excludes = [
