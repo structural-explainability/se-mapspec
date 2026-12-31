@@ -1,7 +1,12 @@
 # ============================================================
-# .github/dependabot.yml (ALL-REPOS)
+# SHARED STANDARD: DO NOT EDIT WITHOUT EXPLICIT AUTHORIZATION
+# SOURCE: https://github.com/pup-pack/templates
 # ============================================================
-# Updated: 2026-12-11
+# .github/dependabot.yml (ALL-REPOS)
+# REQ: To keep local changes, add CUSTOM to the line above.
+#      pup-up will then skip updates to this file.
+# ============================================================
+# Updated: 2026-12-31
 #
 # WHAT: Dependabot automatically checks for dependency updates
 #       and opens pull requests proposing changes.
@@ -32,6 +37,11 @@ updates:
       # WHY: Regular checks keep executable CI dependencies reasonably current
       # without creating excessive maintenance noise.
       interval: "weekly"
+
+    groups:
+      # WHY: One pull request for all actions is easier to review than one for each.
+      github-actions:
+        patterns: ["*"]
 
     commit-message:
       # WHY: Use a recognizable dependency prefix for filtering and history.

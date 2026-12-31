@@ -1,3 +1,15 @@
+<!--
+============================================================
+SHARED STANDARD: DO NOT EDIT WITHOUT EXPLICIT AUTHORIZATION
+SOURCE: https://github.com/pup-pack/templates
+============================================================
+CONTRIBUTING.md (ALL-PY-SRC-REPOS)
+REQ: To keep local changes, add CUSTOM to the line above.
+     pup-up will then skip updates to this file.
+============================================================
+WHAT: How to set up the project, check changes, and contribute.
+-->
+
 # Contributing
 
 Contributions are welcome.
@@ -81,19 +93,12 @@ git push -u origin main
 
 ## Development Automation
 
-Convenience scripts automate the environment preparation,
+An optional command automates the environment preparation,
 quality checks, and validation steps described above.
+It works the same on Windows, macOS, and Linux.
 
-Windows (PowerShell):
-
-```powershell
-./sit.ps1
-```
-
-macOS/Linux:
-
-```bash
-bash sit.sh
+```shell
+uvx pup-sit@latest
 ```
 
 ## Release

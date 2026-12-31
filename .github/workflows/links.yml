@@ -1,13 +1,17 @@
 # ============================================================
-# .github/workflows/links.yml (ALL-REPOS)
+# SHARED STANDARD SOURCE: https://github.com/pup-pack/templates
 # ============================================================
-# Updated: 2026-12-15
-
-# WHY: Automated link checking.
-# OBS: Behavior is configured in .github/lychee.toml in this repository.
-# OBS: Runs on pull requests, monthly on schedule, when called by another
-#      workflow, or when started manually.
-
+# .github/workflows/links.yml (ALL-REPOS)
+# REQ: To keep local changes, add CUSTOM to the line above.
+#      pup-up will then skip updates to this file.
+# ============================================================
+# Updated: 2026-12-31
+#
+# WHY: Detect broken links in repository files automatically.
+# OBS: Uses PUP Link Checker defaults unless this repository
+#      provides its own .github/lychee.toml.
+# SEE: https://github.com/marketplace/actions/pup-link-checker
+#
 # ============================================================
 # === ACTIONS TAB NAME FOR THIS WORKFLOW ===
 # ============================================================
@@ -20,8 +24,8 @@ name: Check Links
 
 on:
   pull_request: # WHY: Validates PR links before merge.
-  schedule:
-    - cron: "0 6 1 * *" # WHY: Runs monthly on the 1st.
+  schedule: # WHY: Runs monthly on the 4th.
+    - cron: "0 6 4 * *"
   workflow_call: # WHY: Allow this workflow to be called by other workflows if needed.
   workflow_dispatch: # WHY: Manual trigger - always available.
 
@@ -30,8 +34,6 @@ on:
 # ============================================================
 
 permissions:
-  # WHY: Establish least-privilege defaults.
-  # Jobs explicitly request additional permissions as needed.
   contents: read
 
 concurrency:
@@ -46,7 +48,7 @@ concurrency:
 jobs:
 
   # ============================================================
-  # === JOB: LYCHEE LINK CHECKS ===
+  # === ONE JOB: LYCHEE LINK CHECKS ===
   # ============================================================
 
   lychee:
@@ -57,25 +59,8 @@ jobs:
     steps:
 
       # ============================================================
-      # === STEPS: ASSEMBLE ===
+      # === ONE JOB STEP: RUN LINK CHECKER ===
       # ============================================================
 
-      - name: A1) Checkout repository code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false # WHY: Subsequent steps do not need Git credentials.
-        # WHY: Required so all subsequent steps can access repo files.
-
-      # ============================================================
-      # === STEPS: LINK CHECKS ===
-      # ============================================================
-
-      - name: B1) Run Lychee link checker
-        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
-        with:
-          args: >
-            --config .github/lychee.toml
-            './**/*.md'
-            './**/*.html'
-            './**/*.yml'
-            './**/*.yaml'
+      - name: A1) Run pup link checker
+        uses: pup-pack/link-checker@a540156d5df190d14315b94fbc0666f10f505f94c9f20790ba573f57d48ae4ea # v0.1.0

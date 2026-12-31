@@ -1,7 +1,14 @@
 # ============================================================
-# .github/.yamllint.yml (ALL-REPOS)
+# SHARED STANDARD: DO NOT EDIT WITHOUT EXPLICIT AUTHORIZATION
+# SOURCE: https://github.com/pup-pack/templates
 # ============================================================
-# Updated: 2026-12-11
+# .github/.yamllint.yml (ALL-REPOS)
+# REQ: To keep local changes, add CUSTOM to the line above.
+#      pup-up will then skip updates to this file.
+# ============================================================
+# Updated: 2026-12-31
+#
+# WHAT: Settings for yamllint, which checks YAML files for errors.
 #
 # REQ: Repositories with YAML SHOULD validate their YAML files.
 # REQ: Linting rules SHOULD identify errors without introducing
